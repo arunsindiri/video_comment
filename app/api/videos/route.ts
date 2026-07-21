@@ -28,6 +28,16 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const { data: profile } = await supabase
+    .from("users")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  if (!profile || profile.role !== "admin") {
+    return NextResponse.json({ error: "Only admins can add videos" }, { status: 403 });
+  }
+
   const body = await request.json();
   const youtubeId = extractYouTubeId(body.youtube_url);
 
