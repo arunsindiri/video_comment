@@ -1,10 +1,40 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import VideoGrid from "@/components/video/VideoGrid";
+import AddVideoModal from "@/components/ui/AddVideoModal";
 
 export default function HomePage() {
+  const [videos, setVideos] = useState([]);
+  const [showModal, setShowModal] = useState(false);
+
+  const fetchVideos = async () => {
+    const res = await fetch("/api/videos");
+    const data = await res.json();
+    setVideos(data);
+  };
+
+  useEffect(() => {
+    fetchVideos();
+  }, []);
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-bold">Trending Videos</h1>
-      <VideoGrid />
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Trending Videos</h1>
+        <button
+          onClick={() => setShowModal(true)}
+          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+        >
+          + Add Video
+        </button>
+      </div>
+      <VideoGrid videos={videos} />
+      <AddVideoModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        onVideoAdded={fetchVideos}
+      />
     </div>
   );
 }
